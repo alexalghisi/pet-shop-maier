@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pethopmaier",
+  "compatibility_date": "2025-09-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/server.ts",
+  "observability": {
+    "enabled": true,
+  },
+  "vars": {
+    "SUPABASE_URL": "https://zucxqqmbiqkqaqspjlld.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_e9AcQVUFMxg2tbJVkyivng_wli03LOV",
+  },
+  "secrets_store_secrets": [
+    {
+      "binding": "SUPABASE_SERVICE_ROLE_KEY",
+      "store_id": "c5114228196541d781882af0ff76a268",
+      "secret_name": "SUPABASE_SERVICE_ROLE_KEY",
+    },
+  ],
+}
