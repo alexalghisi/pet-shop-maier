@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Header, Footer, PHONE, PHONE_HREF, WhatsAppButton } from "@/components/site";
 import { ProductCard } from "@/components/ProductCard";
 import { Gallery } from "@/components/Gallery";
+import { AdsterraSlot } from "@/components/ads";
 import { PromoVideo, promoVideoLd } from "@/components/PromoVideo";
 import { productsQuery } from "@/lib/products.queries";
 import { GALLERY, photoSrc, photoThumb } from "@/lib/gallery";
@@ -171,6 +172,8 @@ function Index() {
 
       <PromoVideo />
 
+      <AdsterraSlot />
+
       {/* OFERTA */}
       <section className="mx-auto max-w-6xl px-6 pt-16">
         <div className="grid items-center gap-6 rounded-3xl bg-secondary p-6 md:grid-cols-[1fr_auto_auto] md:p-8">
@@ -263,6 +266,8 @@ function Index() {
         </section>
       )}
 
+      <AdsterraSlot kind="native" />
+
       {/* GALERIE */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <p className="eyebrow">Din magazinul nostru</p>
@@ -279,6 +284,8 @@ function Index() {
           </Link>
         </p>
       </section>
+
+      <AdsterraSlot />
 
       {/* DESPRE + FAQ */}
       <section className="bg-secondary py-16">
