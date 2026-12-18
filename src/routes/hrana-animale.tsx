@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { GuidePage, guideHead } from "@/components/site";
-import { KW, ANIMAL_FOOD_KEYWORDS } from "@/lib/keywords";
+import { KW } from "@/lib/keywords";
 import { byTag, photoSrc } from "@/lib/gallery";
 
 const faqs = [
@@ -79,7 +79,6 @@ export const Route = createFileRoute("/hrana-animale")({
       ]}
       faqs={faqs}
       photos={[...byTag("furaje").slice(0, 6), ...byTag("caini").slice(0, 3)]}
-      searches={ANIMAL_FOOD_KEYWORDS.slice(0, 24)}
       related={[
         { to: "/hrana-caini", label: "Hrană câini" },
         { to: "/hrana-pisici", label: "Hrană pisici" },

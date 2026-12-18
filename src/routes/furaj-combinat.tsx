@@ -98,14 +98,6 @@ export const Route = createFileRoute("/furaj-combinat")({
           "porumb-boabe-30kg-calitate-superioara",
         ].includes(p.slug),
       )}
-      searches={[
-        "furaj combinat pret",
-        "furaj combinat gaini",
-        "furaj combinat porci",
-        "nutret combinat",
-        "furaj macinat",
-        "furaj combinat cluj",
-      ]}
       faqs={faqs}
       related={[
         { to: "/tarate", label: "Tărâțe la sac 20 kg" },
