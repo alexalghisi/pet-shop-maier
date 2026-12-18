@@ -106,15 +106,6 @@ export const Route = createFileRoute("/tarate")({
           "furaje-man-10kg-gaini-ouatoare",
         ].includes(p.slug),
       )}
-      searches={[
-        "tarate pret",
-        "tarate la sac",
-        "sac tarate 20 kg",
-        "tarate gaini",
-        "tarate porci",
-        "tarate cluj",
-        "tarate gilau",
-      ]}
       faqs={faqs}
       related={[
         { to: "/furaj-combinat", label: "Furaj combinat la sac 30 kg" },

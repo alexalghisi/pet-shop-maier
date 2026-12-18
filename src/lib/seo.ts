@@ -1,5 +1,6 @@
 import { SITE_URL } from "./products";
 import { OG_IMAGE } from "./gallery";
+import { pagePolicy } from "./page-quality";
 
 export const BUSINESS = {
   name: "PET SHOP MAIER",
@@ -116,9 +117,14 @@ type HeadOpts = {
   ld?: object[];
 };
 
-/** Head complet: canonical și og:url absolute, og:image peste tot, JSON-LD. */
+/**
+ * Head complet: canonical și og:url absolute, og:image peste tot, JSON-LD.
+ * Robots is decided in one place: a page is indexed unless the caller or the
+ * page-quality rule holds it back.
+ */
 export function seoHead(o: HeadOpts) {
   const url = abs(o.path);
+  const noindex = o.noindex || !pagePolicy(o.path).index;
   const image = o.image ? abs(o.image) : OG_IMAGE;
   return {
     meta: [
@@ -127,7 +133,7 @@ export function seoHead(o: HeadOpts) {
       ...(o.keywords ? [{ name: "keywords", content: o.keywords }] : []),
       {
         name: "robots",
-        content: o.noindex
+        content: noindex
           ? "noindex, follow"
           : "index, follow, max-image-preview:large, max-snippet:-1",
       },

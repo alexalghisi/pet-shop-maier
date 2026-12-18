@@ -5,6 +5,7 @@ import { AdsterraSlot } from "@/components/ads";
 import { Header, Footer } from "@/components/site";
 import { getProduct } from "@/lib/products.functions";
 import { seoHead, breadcrumbLd } from "@/lib/seo";
+import { productPolicy } from "@/lib/page-quality";
 import { formatPrice, mediaUrl, categoryLabel, whatsappLink, SITE_URL } from "@/lib/products";
 
 const productQuery = (slug: string) =>
@@ -36,6 +37,8 @@ export const Route = createFileRoute("/produse/$slug")({
       path,
       type: "product",
       image: imgs[0],
+      // A row with only a name, a price and a line of text is not offered to Google.
+      noindex: !productPolicy(p).index,
       ld: [
         {
           "@context": "https://schema.org",
@@ -86,6 +89,7 @@ function ProductPage() {
   const p = Route.useLoaderData();
   const [active, setActive] = useState(0);
   if (!p) return <ProductNotFound />;
+  const ads = productPolicy(p).ads;
   const m = p.media[active];
   return (
     <main>
@@ -159,14 +163,14 @@ function ProductPage() {
           <p className="mt-3 text-sm text-muted-foreground">
             Vino în magazin la Str. Eroilor 1, Gilău, sau sună-ne pentru disponibilitate.
           </p>
-          <AdsterraSlot kind="native" />
+          {ads && <AdsterraSlot kind="native" />}
           <div className="mt-8 whitespace-pre-line leading-relaxed text-muted-foreground">
             {p.description}
           </div>
-          <AdsterraSlot />
+          {ads && <AdsterraSlot />}
         </div>
       </section>
-      <Footer />
+      <Footer ads={ads} />
     </main>
   );
 }

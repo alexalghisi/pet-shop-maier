@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ARTICLES, GUIDES, Breadcrumbs, Footer, Header } from "@/components/site";
 import { seoHead, breadcrumbLd, localBusinessLd, abs } from "@/lib/seo";
+import { pagePolicy } from "@/lib/page-quality";
 
 const TITLE = "Ghiduri: hrănirea și îngrijirea animalelor | PET SHOP MAIER";
 const DESC =
   "Ghiduri practice scrise de crescători din Gilău: hrănirea găinilor ouătoare, creșterea puilor de o zi, alegerea hranei pentru câini, depozitarea furajelor, furajarea iarna și necesarul lunar.";
 
 const SKIP = new Set(["/galerie", "/calculator-furaje", "/oferta-furaje"]);
-const TOPICS = GUIDES.filter((g) => !SKIP.has(g.to));
+const TOPICS = GUIDES.filter((g) => !SKIP.has(g.to) && pagePolicy(g.to).index);
 
 export const Route = createFileRoute("/ghiduri")({
   head: () =>
