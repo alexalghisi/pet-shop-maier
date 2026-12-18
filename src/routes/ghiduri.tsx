@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ARTICLES, GUIDES, Breadcrumbs, Footer, Header } from "@/components/site";
 import { seoHead, breadcrumbLd, localBusinessLd, abs } from "@/lib/seo";
 import { pagePolicy } from "@/lib/page-quality";
+import { CLUSTERS, CONTENT_GUIDES, guidesInCluster, type ClusterId } from "@/lib/guides";
 
 const TITLE = "Ghiduri: hrănirea și îngrijirea animalelor | PET SHOP MAIER";
 const DESC =
@@ -9,6 +10,10 @@ const DESC =
 
 const SKIP = new Set(["/galerie", "/calculator-furaje", "/oferta-furaje"]);
 const TOPICS = GUIDES.filter((g) => !SKIP.has(g.to) && pagePolicy(g.to).index);
+/** Registry guides grouped by topic, so the hub stays readable as their number grows. */
+const GROUPS = (Object.keys(CLUSTERS) as ClusterId[])
+  .map((id) => ({ id, name: CLUSTERS[id], guides: guidesInCluster(id) }))
+  .filter((g) => g.guides.length > 0);
 
 export const Route = createFileRoute("/ghiduri")({
   head: () =>
@@ -24,7 +29,7 @@ export const Route = createFileRoute("/ghiduri")({
           name: TITLE,
           description: DESC,
           url: abs("/ghiduri"),
-          hasPart: ARTICLES.map((a) => ({
+          hasPart: [...ARTICLES, ...CONTENT_GUIDES].map((a) => ({
             "@type": "Article",
             headline: a.label,
             description: a.blurb,
@@ -79,6 +84,26 @@ function GuidesHub() {
           ))}
         </ul>
       </section>
+
+      {GROUPS.map((group) => (
+        <section key={group.id} id={group.id} className="mx-auto max-w-6xl px-6 pb-14">
+          <h2 className="text-3xl">{group.name}</h2>
+          <ul className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {group.guides.map((g) => (
+              <li key={g.to} className="border-l-4 border-gold pl-4">
+                <Link
+                  to="/$slug"
+                  params={{ slug: g.slug }}
+                  className="font-semibold hover:text-primary hover:underline"
+                >
+                  {g.label}
+                </Link>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{g.blurb}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       <section className="mx-auto max-w-6xl px-6 pb-16">
         <h2 className="text-3xl">Pe categorii de animale și produse</h2>

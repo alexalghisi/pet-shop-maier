@@ -1,12 +1,21 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { whatsappLink } from "@/lib/products";
-import { BUSINESS, MAPS_URL, seoHead, breadcrumbLd, faqLd, localBusinessLd } from "@/lib/seo";
+import {
+  BUSINESS,
+  MAPS_URL,
+  seoHead,
+  articleLd,
+  breadcrumbLd,
+  faqLd,
+  localBusinessLd,
+} from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { AdsterraSlot } from "@/components/ads";
 import { Gallery } from "@/components/Gallery";
 import type { GalleryPhoto } from "@/lib/gallery";
 import { adsAllowed, guideWords, pagePolicy } from "@/lib/page-quality";
+import { formatDateRo, guidesLinkedFrom, type GuideSection, type GuideSource } from "@/lib/guides";
 
 export const PHONE = "0758 639 799";
 export const PHONE_HREF = "tel:+40758639799";
@@ -378,34 +387,69 @@ export function Breadcrumbs({ items }: { items: { name: string; path?: string }[
   );
 }
 
-export type GuideSection = { h: string; p: string; more?: string[]; list?: string[] };
+export type { GuideSection };
+
+/** Internal link to a page route or to a registry guide; the tests check that it resolves. */
+const PageLink = ({ to, ...rest }: { to: string; className?: string; children: ReactNode }) => (
+  <Link to={to as "/"} {...rest} />
+);
 
 export function GuidePage(props: {
   eyebrow: string;
   title: string;
   intro: string;
-  image: string;
-  imageAlt: string;
+  /** Only a real photo of the subject; a guide without one shows no picture. */
+  image?: string;
+  imageAlt?: string;
   sections: GuideSection[];
   faqs: { q: string; a: string }[];
-  related: { to: GuidePath; label: string }[];
+  related: { to: GuidePath | (string & {}); label: string }[];
   crumb?: string;
+  /** Breadcrumb level above the page (registry guides sit under /ghiduri). */
+  parent?: { name: string; path: string };
   waInterest?: string;
   photos?: GalleryPhoto[];
   priceBox?: { label: string; price: string; unit: string }[];
+  /** Interactive calculator, shown right under the introduction. */
+  tool?: ReactNode;
+  /** Named sources and the date they were last checked (ISO), shown under the text. */
+  sources?: GuideSource[];
+  verified?: string;
+  /** For a cluster hub: the other guides of the cluster. */
+  hubLinks?: { to: string; label: string; blurb: string }[];
+  /** Lets a caller that applies a stricter rule (registry guides) switch the ads off. */
+  ads?: boolean;
 }) {
+  const pathname = usePathname();
   // Ads only next to enough text of the page's own: short pages stay ad-free.
-  const ads = adsAllowed(usePathname(), guideWords(props));
+  const ads = (props.ads ?? true) && adsAllowed(pathname, guideWords(props));
+  // Guides added later ask to be linked from here, so the list is not the same on every page.
+  const related = [
+    ...props.related,
+    ...guidesLinkedFrom(pathname).filter((g) => !props.related.some((r) => r.to === g.to)),
+  ];
   return (
     <main>
       <Header />
       <section className="bg-secondary">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-12 md:grid-cols-2 md:gap-12 md:py-16">
+        <div
+          className={`mx-auto grid items-center gap-10 px-6 py-12 md:gap-12 md:py-16 ${props.image ? "max-w-6xl md:grid-cols-2" : "max-w-3xl"}`}
+        >
           <div>
-            <Breadcrumbs items={[{ name: props.crumb ?? props.eyebrow }]} />
+            <Breadcrumbs
+              items={[
+                ...(props.parent ? [props.parent] : []),
+                { name: props.crumb ?? props.eyebrow },
+              ]}
+            />
             <p className="eyebrow mt-6">{props.eyebrow}</p>
             <h1 className="mt-3 text-4xl leading-tight md:text-5xl">{props.title}</h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{props.intro}</p>
+            {props.verified && (
+              <p className="mt-4 text-sm font-semibold text-muted-foreground">
+                Verificat la <time dateTime={props.verified}>{formatDateRo(props.verified)}</time>
+              </p>
+            )}
             <div className="mt-8 flex flex-wrap gap-3">
               <WhatsAppButton
                 interest={props.waInterest ?? `${(props.crumb ?? props.eyebrow).toLowerCase()}.`}
@@ -420,12 +464,14 @@ export function GuidePage(props: {
               </a>
             </div>
           </div>
-          <img
-            src={props.image}
-            alt={props.imageAlt}
-            fetchPriority="high"
-            className="mx-auto max-h-[520px] w-auto rounded-2xl object-contain shadow-2xl ring-1 ring-border"
-          />
+          {props.image && (
+            <img
+              src={props.image}
+              alt={props.imageAlt ?? ""}
+              fetchPriority="high"
+              className="mx-auto max-h-[520px] w-auto rounded-2xl object-contain shadow-2xl ring-1 ring-border"
+            />
+          )}
         </div>
       </section>
 
@@ -448,6 +494,8 @@ export function GuidePage(props: {
 
       {ads && <AdsterraSlot />}
 
+      {props.tool && <section className="mx-auto max-w-3xl px-6 pt-12">{props.tool}</section>}
+
       <article className="mx-auto max-w-3xl px-6 py-14 md:py-16">
         {props.sections.map((s, index) => (
           <div key={s.h}>
@@ -467,6 +515,50 @@ export function GuidePage(props: {
                     </li>
                   ))}
                 </ul>
+              )}
+              {s.table && (
+                <figure className="mt-6">
+                  <div className="overflow-x-auto rounded-xl border border-border">
+                    <table className="w-full border-collapse text-left text-sm">
+                      {s.table.caption && (
+                        <caption className="border-b border-border bg-secondary px-4 py-3 text-left font-semibold">
+                          {s.table.caption}
+                        </caption>
+                      )}
+                      <thead>
+                        <tr className="bg-secondary">
+                          {s.table.head.map((h) => (
+                            <th key={h} scope="col" className="px-4 py-3 font-bold">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {s.table.rows.map((row, r) => (
+                          <tr key={r} className="border-t border-border">
+                            {row.map((cell, c) =>
+                              c === 0 ? (
+                                <th key={c} scope="row" className="px-4 py-3 font-semibold">
+                                  {cell}
+                                </th>
+                              ) : (
+                                <td key={c} className="px-4 py-3 text-muted-foreground">
+                                  {cell}
+                                </td>
+                              ),
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {s.table.note && (
+                    <figcaption className="mt-2 text-sm text-muted-foreground">
+                      {s.table.note}
+                    </figcaption>
+                  )}
+                </figure>
               )}
             </section>
             {ads && index === Math.max(0, Math.floor(props.sections.length / 2) - 1) && (
@@ -499,6 +591,54 @@ export function GuidePage(props: {
           </div>
         </section>
 
+        {props.hubLinks && props.hubLinks.length > 0 && (
+          <section className="mb-12">
+            <h2 className="text-3xl">Ghidurile din acest grup</h2>
+            <ul className="mt-6 space-y-4">
+              {props.hubLinks.map((g) => (
+                <li key={g.to} className="border-l-4 border-gold pl-4">
+                  <PageLink to={g.to} className="font-semibold text-primary underline">
+                    {g.label}
+                  </PageLink>
+                  <p className="text-muted-foreground">{g.blurb}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {props.sources && props.sources.length > 0 && (
+          <section className="mb-12" data-guide-sources>
+            <h2 className="text-3xl">Surse</h2>
+            {props.verified && (
+              <p className="mt-4 text-muted-foreground">
+                Sursele de mai jos au fost citite și verificate la{" "}
+                <time dateTime={props.verified}>{formatDateRo(props.verified)}</time>. Regulile și
+                valorile se pot schimba după această dată.
+              </p>
+            )}
+            <ul className="mt-4 space-y-2">
+              {props.sources.map((src) => (
+                <li key={src.label} className="border-l-4 border-gold pl-4">
+                  {src.href ? (
+                    <a
+                      href={src.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-primary underline"
+                    >
+                      {src.label}
+                    </a>
+                  ) : (
+                    <span className="font-semibold">{src.label}</span>
+                  )}
+                  {src.note && <span className="text-muted-foreground"> – {src.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <aside className="rounded-2xl bg-primary p-8 text-primary-foreground shadow-lg">
           <h2 className="text-2xl">Găsești totul la PET SHOP MAIER din Gilău</h2>
           <p className="mt-3 opacity-90">
@@ -514,12 +654,12 @@ export function GuidePage(props: {
           </p>
           <p className="mt-4 text-sm">
             Citește și:{" "}
-            {props.related.map((r, i) => (
+            {related.map((r, i) => (
               <span key={r.to}>
                 {i > 0 && " · "}
-                <Link to={r.to} className="font-semibold underline">
+                <PageLink to={r.to} className="font-semibold underline">
                   {r.label}
-                </Link>
+                </PageLink>
               </span>
             ))}
           </p>
@@ -543,7 +683,17 @@ export function guideHead(
   desc: string,
   path: string,
   faqs: { q: string; a: string }[],
-  opts: { crumb?: string; image?: string; keywords?: string; ld?: object[] } = {},
+  opts: {
+    crumb?: string;
+    image?: string | undefined;
+    keywords?: string;
+    ld?: object[];
+    /** Breadcrumb level above the page. */
+    parent?: { name: string; path: string };
+    /** Real dates (ISO) add Article data; pages without them publish none. */
+    dates?: { published: string; verified: string };
+    noindex?: boolean;
+  } = {},
 ) {
   return seoHead({
     title,
@@ -552,10 +702,17 @@ export function guideHead(
     type: "article",
     image: opts.image,
     keywords: opts.keywords,
+    ...(opts.noindex ? { noindex: true } : {}),
     ld: [
       faqLd(faqs),
-      breadcrumbLd([{ name: opts.crumb ?? title.split(" – ")[0] ?? title, path }]),
+      breadcrumbLd([
+        ...(opts.parent ? [opts.parent] : []),
+        { name: opts.crumb ?? title.split(" – ")[0] ?? title, path },
+      ]),
       localBusinessLd(),
+      ...(opts.dates
+        ? [articleLd({ title, description: desc, path, image: opts.image, ...opts.dates })]
+        : []),
       ...(opts.ld ?? []),
     ],
   });

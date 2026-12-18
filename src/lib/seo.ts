@@ -106,6 +106,29 @@ export const faqLd = (faqs: { q: string; a: string }[]) => ({
   })),
 });
 
+/** Article data for a guide with real dates: published once, re-verified against its sources. */
+export const articleLd = (o: {
+  title: string;
+  description: string;
+  path: string;
+  published: string;
+  verified: string;
+  image?: string | undefined;
+}) => ({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: o.title,
+  description: o.description,
+  inLanguage: "ro-RO",
+  mainEntityOfPage: abs(o.path),
+  datePublished: o.published,
+  dateModified: o.verified,
+  image: [o.image ? abs(o.image) : OG_IMAGE],
+  // The shop publishes the guides; no personal author is claimed.
+  author: { "@type": "Organization", name: BUSINESS.name, url: `${SITE_URL}/despre-noi` },
+  publisher: { "@id": `${SITE_URL}/#store` },
+});
+
 type HeadOpts = {
   title: string;
   description: string;
