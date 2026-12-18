@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { whatsappLink } from "@/lib/products";
 import { BUSINESS, MAPS_URL, seoHead, breadcrumbLd, faqLd, localBusinessLd } from "@/lib/seo";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AdsterraSlot } from "@/components/ads";
 import { Gallery } from "@/components/Gallery";
 import type { GalleryPhoto } from "@/lib/gallery";
+import { adsAllowed, guideWords, pagePolicy } from "@/lib/page-quality";
 
 export const PHONE = "0758 639 799";
 export const PHONE_HREF = "tel:+40758639799";
@@ -254,10 +255,21 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   );
 }
 
-export function Footer() {
+const usePathname = () => useLocation({ select: (l) => l.pathname });
+
+/** Sitewide links go only to pages we also offer to search engines. */
+const FOOTER_GUIDES = GUIDES.filter((g) => pagePolicy(g.to).index);
+
+/**
+ * `ads` lets a page that measured its own content decide; otherwise the page-quality
+ * rule for the current path does (legal, contact and noindex pages carry no ads).
+ */
+export function Footer({ ads }: { ads?: boolean }) {
+  const pathname = usePathname();
+  const showAds = ads ?? pagePolicy(pathname).ads;
   return (
     <>
-      <AdsterraSlot />
+      {showAds && <AdsterraSlot />}
       <footer className="bg-foreground pt-14 pb-24 text-sm text-white/75">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-3">
           <div>
@@ -311,7 +323,7 @@ export function Footer() {
           <div>
             <p className="font-bold text-white">Ghiduri și categorii</p>
             <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
-              {GUIDES.map((l) => (
+              {FOOTER_GUIDES.map((l) => (
                 <li key={l.to}>
                   <Link to={l.to} className="hover:text-gold">
                     {l.label}
@@ -383,6 +395,8 @@ export function GuidePage(props: {
   priceBox?: { label: string; price: string; unit: string }[];
   searches?: string[];
 }) {
+  // Ads only next to enough text of the page's own: short pages stay ad-free.
+  const ads = adsAllowed(usePathname(), guideWords(props));
   return (
     <main>
       <Header />
@@ -433,7 +447,7 @@ export function GuidePage(props: {
         </section>
       )}
 
-      <AdsterraSlot />
+      {ads && <AdsterraSlot />}
 
       <article className="mx-auto max-w-3xl px-6 py-14 md:py-16">
         {props.sections.map((s, index) => (
@@ -456,7 +470,7 @@ export function GuidePage(props: {
                 </ul>
               )}
             </section>
-            {index === Math.max(0, Math.floor(props.sections.length / 2) - 1) && (
+            {ads && index === Math.max(0, Math.floor(props.sections.length / 2) - 1) && (
               <AdsterraSlot kind="native" />
             )}
           </div>
@@ -526,7 +540,7 @@ export function GuidePage(props: {
           </p>
         </aside>
       </article>
-      <Footer />
+      <Footer ads={ads} />
     </main>
   );
 }

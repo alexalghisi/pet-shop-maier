@@ -32,6 +32,8 @@ export const Route = createFileRoute("/produse/")({
 function ProductsPage() {
   const data = Route.useLoaderData();
   const list = data;
+  // With no products in the database the page is a short overview of the shop: no ads there.
+  const ads = list.length > 0;
   return (
     <main className="min-h-screen">
       <Header />
@@ -64,7 +66,7 @@ function ProductsPage() {
             {data.length > 0 ? `${list.length} produse` : "Magazinul din Str. Eroilor 1"}
           </span>
         </div>
-        <AdsterraSlot kind="native" />
+        {ads && <AdsterraSlot kind="native" />}
         {list.length === 0 ? (
           <div className="mt-10 grid items-center gap-8 border-t border-border pt-10 md:grid-cols-2 md:gap-12">
             <img
@@ -138,7 +140,7 @@ function ProductsPage() {
           </div>
         )}
       </section>
-      <Footer />
+      <Footer ads={ads} />
     </main>
   );
 }
