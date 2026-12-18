@@ -88,14 +88,6 @@ export const Route = createFileRoute("/gaini-brahma")({
         },
       ]}
       photos={byTag("brahma")}
-      searches={[
-        "gaini brahma",
-        "gaini brahma de vanzare",
-        "pui brahma de vanzare",
-        "brahma columbia",
-        "brahma potarniche",
-        "cocos brahma",
-      ]}
       faqs={faqs}
       related={[
         { to: "/pui-brahma", label: "Pui Brahma de vânzare" },

@@ -1,6 +1,7 @@
 /**
  * Cuvinte cheie SEO, scrise FĂRĂ diacritice – așa caută majoritatea oamenilor pe Google.
- * Folosite în meta keywords și în secțiunea vizibilă „Căutări frecvente”.
+ * Folosite doar în meta keywords. Nu le afișa ca listă în pagină: o listă vizibilă de
+ * căutări este „keyword stuffing” în politicile Google.
  */
 
 export const ANIMAL_FOOD_KEYWORDS = [

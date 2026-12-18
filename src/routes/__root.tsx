@@ -24,6 +24,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      {/* React hoists these into <head>: the 404 has its own title and stays out of the index. */}
+      <title>Pagina nu a fost găsită | PET SHOP MAIER</title>
+      <meta name="robots" content="noindex, follow" />
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Pagina nu a fost găsită</h2>

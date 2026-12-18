@@ -393,7 +393,6 @@ export function GuidePage(props: {
   waInterest?: string;
   photos?: GalleryPhoto[];
   priceBox?: { label: string; price: string; unit: string }[];
-  searches?: string[];
 }) {
   // Ads only next to enough text of the page's own: short pages stay ad-free.
   const ads = adsAllowed(usePathname(), guideWords(props));
@@ -485,20 +484,6 @@ export function GuidePage(props: {
           </section>
         )}
 
-        {props.searches && props.searches.length > 0 && (
-          <section className="mb-12">
-            <h2 className="text-3xl">Căutări frecvente</h2>
-            <p className="mt-4 text-muted-foreground">Clienții ne găsesc căutând:</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {props.searches.map((k) => (
-                <li key={k} className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold">
-                  {k}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         <section className="mb-12">
           <h2 className="text-3xl">Întrebări frecvente</h2>
           <div className="mt-6 divide-y border-y">
@@ -539,6 +524,14 @@ export function GuidePage(props: {
             ))}
           </p>
         </aside>
+        <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
+          Informațiile de pe această pagină sunt generale și orientative și nu înlocuiesc consultul
+          unui medic veterinar. Vezi{" "}
+          <Link to="/despre-noi" className="font-semibold underline">
+            cine suntem și cum scriem ghidurile
+          </Link>
+          .
+        </p>
       </article>
       <Footer ads={ads} />
     </main>

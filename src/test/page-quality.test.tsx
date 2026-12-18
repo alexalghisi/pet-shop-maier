@@ -71,8 +71,8 @@ const product = (over: Partial<Product> = {}): Product => ({
   ...over,
 });
 
-/** Server-renders one page at its own URL and counts the ad slots in the markup. */
-async function adSlots(path: string) {
+/** Server-renders one page at its own URL. */
+async function markupOf(path: string) {
   const root = createRootRoute();
   const page = createRoute({
     getParentRoute: () => root,
@@ -84,8 +84,11 @@ async function adSlots(path: string) {
     history: createMemoryHistory({ initialEntries: [path] }),
   });
   await router.load();
-  return renderToString(<RouterProvider router={router} />).split("data-adsterra-slot").length - 1;
+  return renderToString(<RouterProvider router={router} />);
 }
+
+const adSlots = async (path: string) =>
+  (await markupOf(path)).split("data-adsterra-slot").length - 1;
 
 describe("page-quality rule", () => {
   it("treats trailing slashes, case and query strings as the same page", () => {
@@ -147,6 +150,24 @@ describe("ad slots follow the content", () => {
       expect(await adSlots(path)).toBe(0);
     },
   );
+});
+
+describe("guide pages", () => {
+  it("do not print a list of search phrases (keyword stuffing)", async () => {
+    for (const path of ["/tarate", "/furaj-combinat", "/gaini-brahma", "/hrana-animale"]) {
+      const markup = await markupOf(path);
+
+      expect(markup).not.toContain("Căutări frecvente");
+      expect(markup).not.toContain("tarate cluj");
+    }
+  });
+
+  it("say the advice is general and link to who writes it", async () => {
+    const markup = await markupOf("/hranire-gaini-ouatoare");
+
+    expect(markup).toContain("nu înlocuiesc consultul");
+    expect(markup).toContain('href="/despre-noi"');
+  });
 });
 
 describe("indexed pages", () => {
