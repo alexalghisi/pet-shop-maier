@@ -11,6 +11,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { ARTICLES, GUIDES } from "@/components/site";
+import { CONTENT_GUIDES, guideAt } from "@/lib/guides";
 import {
   MIN_AD_WORDS,
   MIN_PRODUCT_WORDS,
@@ -215,7 +216,10 @@ describe("sitemap", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     for (const path of paths) {
-      expect(normalizePath(router.matchRoutes(path).at(-1)?.routeId ?? "")).toBe(path);
+      const routeId = router.matchRoutes(path).at(-1)?.routeId ?? "";
+      // Registry guides share one route; they are real when their file is registered.
+      if (routeId === "/$slug") expect(guideAt(path)).toBeDefined();
+      else expect(normalizePath(routeId)).toBe(path);
     }
     expect(paths).not.toContain("/mancare-animale");
   });
@@ -233,11 +237,12 @@ describe("sitemap", () => {
         ...ARTICLES.map((a) => a.to),
       ]),
     );
-    expect(paths).toHaveLength(38);
+    expect(paths).toHaveLength(38 + CONTENT_GUIDES.length);
   });
 
   it("does not stamp every URL with today's date", () => {
-    expect(sitemapXml(entries)).not.toContain("<lastmod>");
+    // Only registry guides carry a date: the day their sources were last verified.
+    expect(sitemapXml(entries).split("<lastmod>").length - 1).toBe(CONTENT_GUIDES.length);
   });
 
   it("lists a product only once it has a real description and a photo", () => {

@@ -11,6 +11,12 @@ import type { Product } from "./products";
 
 /** Own words (intro, sections, FAQ) a page needs before it shows any ad slot. */
 export const MIN_AD_WORDS = 300;
+/**
+ * Own words a registry guide (src/content/ghiduri) needs to be indexed and to carry ads.
+ * These pages are added in batches, so the bar is higher than for the older category pages:
+ * a short one is held back instead of joining the index as thin content.
+ */
+export const MIN_ARTICLE_WORDS = 500;
 /** Words of description a product page needs to be indexed, listed and to show ads. */
 export const MIN_PRODUCT_WORDS = 40;
 
@@ -63,7 +69,13 @@ export const countWords = (...texts: (string | undefined)[]) =>
 
 type GuideText = {
   intro: string;
-  sections: { h: string; p: string; more?: string[]; list?: string[] }[];
+  sections: {
+    h: string;
+    p: string;
+    more?: string[];
+    list?: string[];
+    table?: { caption?: string; head: string[]; rows: string[][]; note?: string };
+  }[];
   faqs: { q: string; a: string }[];
 };
 
@@ -71,13 +83,29 @@ type GuideText = {
 export const guideWords = (g: GuideText) =>
   countWords(
     g.intro,
-    ...g.sections.flatMap((s) => [s.h, s.p, ...(s.more ?? []), ...(s.list ?? [])]),
+    ...g.sections.flatMap((s) => [
+      s.h,
+      s.p,
+      ...(s.more ?? []),
+      ...(s.list ?? []),
+      ...(s.table ? [s.table.caption, ...s.table.head, ...s.table.rows.flat(), s.table.note] : []),
+    ]),
     ...g.faqs.flatMap((f) => [f.q, f.a]),
   );
 
 /** Ad slots only where the page is indexable and its own text clearly outweighs the ads. */
 export const adsAllowed = (path: string, ownWords: number) =>
   pagePolicy(path).ads && ownWords >= MIN_AD_WORDS;
+
+/**
+ * Registry guides are written in batches. One that falls under the bar stays reachable,
+ * but it is not indexed and shows no ads, on top of the per-path rule above.
+ */
+export function articlePolicy(path: string, ownWords: number): PagePolicy {
+  const base = pagePolicy(path);
+  if (!base.index || ownWords >= MIN_ARTICLE_WORDS) return base;
+  return { index: false, ads: false, reason: `guide under ${MIN_ARTICLE_WORDS} words of its own` };
+}
 
 /**
  * Product pages come from the database, one per row. A row with a name, a price and a

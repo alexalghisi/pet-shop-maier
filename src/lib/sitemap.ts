@@ -1,6 +1,7 @@
 import { ARTICLES } from "@/components/site";
 import { PROMO_VIDEO } from "@/components/PromoVideo";
 import { GALLERY, byTag, photoAbs } from "./gallery";
+import { CONTENT_GUIDES } from "./guides";
 import { pagePolicy, productPolicy } from "./page-quality";
 import { SITE_URL, mediaUrl, type Product } from "./products";
 
@@ -13,6 +14,8 @@ export type SitemapEntry = {
   freq: string;
   images?: { loc: string; caption: string }[];
   video?: boolean;
+  /** ISO date; only for pages that carry a real one. */
+  lastmod?: string;
 };
 
 const videoTag = () =>
@@ -83,6 +86,13 @@ const STATIC: SitemapEntry[] = [
   { path: "/accesorii-caini", priority: "0.6", freq: "monthly" },
   { path: "/ghiduri", priority: "0.8", freq: "weekly" },
   ...ARTICLES.map((a) => ({ path: a.to, priority: "0.8", freq: "monthly" })),
+  // Registry guides (src/content/ghiduri): listed by themselves, with their verification date.
+  ...CONTENT_GUIDES.map((g) => ({
+    path: g.to,
+    priority: "0.8",
+    freq: "monthly",
+    lastmod: g.verified,
+  })),
   { path: "/despre-noi", priority: "0.5", freq: "yearly" },
   { path: "/contact", priority: "0.5", freq: "yearly" },
   { path: "/termeni-si-conditii", priority: "0.3", freq: "yearly" },
@@ -111,13 +121,14 @@ export function sitemapEntries(products: Product[]): SitemapEntry[] {
   ];
 }
 
-// No <lastmod>: the pages carry no real modification date, and stamping every URL with
-// today's date on each request is a signal Google learns to ignore.
+// <lastmod> only where a page carries a real date (registry guides: when their sources were
+// last verified). Stamping every URL with today's date on each request is a signal Google
+// learns to ignore.
 export function sitemapXml(entries: SitemapEntry[]): string {
   const body = entries
     .map(
       (e) =>
-        `<url><loc>${SITE_URL}${e.path}</loc><changefreq>${e.freq}</changefreq><priority>${e.priority}</priority>${(
+        `<url><loc>${SITE_URL}${e.path}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}<changefreq>${e.freq}</changefreq><priority>${e.priority}</priority>${(
           e.images ?? []
         )
           .map(
