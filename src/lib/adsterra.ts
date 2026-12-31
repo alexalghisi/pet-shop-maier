@@ -32,3 +32,9 @@ export function slotDocument(kind: "banner" | "native", viewportWidth: number) {
   })();
   </script></body></html>`;
 }
+
+/** In long guides an ad follows every second section, three at most; short ones get a single ad. */
+export function adAfterSection(index: number, total: number): boolean {
+  if (total < 4) return index === Math.max(0, Math.floor(total / 2) - 1);
+  return index % 2 === 1 && index < 6 && index < total - 1;
+}

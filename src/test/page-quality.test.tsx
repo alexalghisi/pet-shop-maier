@@ -137,7 +137,7 @@ describe("page-quality rule", () => {
 
 describe("ad slots follow the content", () => {
   it("shows them on a guide with enough text of its own", async () => {
-    expect(await adSlots("/tarate")).toBe(3);
+    expect(await adSlots("/tarate")).toBe(4);
   });
 
   it("shows none on a short guide, which stays indexed", async () => {

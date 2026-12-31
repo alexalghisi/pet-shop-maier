@@ -333,7 +333,9 @@ describe.each(CONTENT_GUIDES.map((g) => [g.to, g] as const))("guide %s ", (_to, 
     expect(markup).toContain("data-guide-sources");
     expect(markup).toContain(`<time dateTime="${g.verified}">`);
     expect(markup).toContain("nu înlocuiesc consultul");
-    expect(markup.split("data-adsterra-slot").length - 1).toBe(3);
+    const slots = markup.split("data-adsterra-slot").length - 1;
+    expect(slots).toBeGreaterThanOrEqual(3);
+    expect(slots).toBeLessThanOrEqual(5);
 
     expect(head.meta.find((m) => m.title)?.title).toBe(g.title);
     expect(head.links.find((l) => l.rel === "canonical")?.href).toBe(
