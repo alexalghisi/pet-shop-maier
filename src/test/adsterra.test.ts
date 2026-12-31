@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { bannerConfig, slotDocument } from "@/lib/adsterra";
+import { adAfterSection, bannerConfig, slotDocument } from "@/lib/adsterra";
 
 describe("Adsterra rules", () => {
   it("uses 320x50 only below 400px", () => {
@@ -32,6 +32,15 @@ describe("Adsterra rules", () => {
 
     expect(sources).not.toContain("bauval.org/14/");
     expect(sources).not.toContain("SocialBar");
+  });
+  it("spreads the ads of a guide between its sections", () => {
+    const after = (total: number) =>
+      Array.from({ length: total }, (_, i) => i).filter((i) => adAfterSection(i, total));
+    expect(after(1)).toEqual([0]);
+    expect(after(3)).toEqual([0]);
+    expect(after(4)).toEqual([1]);
+    expect(after(6)).toEqual([1, 3]);
+    expect(after(12)).toEqual([1, 3, 5]);
   });
   it("places slots on the homepage, landing pages, product pages and the footer", () => {
     const count = (file: string) => readFileSync(file, "utf8").split("<AdsterraSlot").length - 1;
