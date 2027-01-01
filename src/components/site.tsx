@@ -12,6 +12,7 @@ import {
 } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { AdsterraSlot } from "@/components/ads";
+import { adAfterSection } from "@/lib/adsterra";
 import { Gallery } from "@/components/Gallery";
 import type { GalleryPhoto } from "@/lib/gallery";
 import { adsAllowed, guideWords, pagePolicy } from "@/lib/page-quality";
@@ -561,8 +562,8 @@ export function GuidePage(props: {
                 </figure>
               )}
             </section>
-            {ads && index === Math.max(0, Math.floor(props.sections.length / 2) - 1) && (
-              <AdsterraSlot kind="native" />
+            {ads && adAfterSection(index, props.sections.length) && (
+              <AdsterraSlot kind={index < 3 ? "native" : "banner"} />
             )}
           </div>
         ))}
