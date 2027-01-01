@@ -8,6 +8,15 @@ const AD_SELECTOR = "[data-adsterra-slot]";
 /** Closer than about half a phone screen, two ads would crowd the text. */
 const MIN_DISTANCE = 400;
 const START_DELAY_MS = 1500;
+const RETRY_MS = 1000;
+const MAX_TRIES = 12;
+
+/**
+ * True once React has taken over a server-rendered element. Adding a slot next to one it has not
+ * reached yet would make React discard and redraw the whole page.
+ */
+const isHydrated = (el: HTMLElement) =>
+  Object.keys(el).some((key) => key.startsWith("__reactFiber$"));
 
 const ADS: ((wide: boolean) => ReactNode)[] = [
   () => <AdsterraSlot kind="native" />,
@@ -29,14 +38,21 @@ export function AutoAds() {
 
   useEffect(() => {
     let hosts: HTMLElement[] = [];
-    const timer = setTimeout(() => {
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const place = () => {
       const root = document.querySelector<HTMLElement>("main") ?? document.body;
       const top = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
       const ads = Array.from(document.querySelectorAll(AD_SELECTOR));
       if (ads.length === 0) return;
       const minWidth = Math.min(600, window.innerWidth * 0.7);
       const fold = window.scrollY + window.innerHeight;
-      const blocks = findGaps(root, AD_SELECTOR, minWidth);
+      const found = findGaps(root, AD_SELECTOR, minWidth);
+      const blocks = found.filter(isHydrated);
+      if (blocks.length === 0 && found.length > 0 && ++tries < MAX_TRIES) {
+        timer = setTimeout(place, RETRY_MS);
+        return;
+      }
       const gaps = blocks
         .map((el, index) => ({ index, top: top(el) + el.offsetHeight }))
         .filter((gap) => gap.top > fold);
@@ -51,7 +67,8 @@ export function AutoAds() {
       });
       hosts = next.map(({ host }) => host);
       setSpots(next);
-    }, START_DELAY_MS);
+    };
+    timer = setTimeout(place, START_DELAY_MS);
     return () => {
       clearTimeout(timer);
       hosts.forEach((host) => host.remove());
